@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101522">
+<title>شطرنج | مهدی صادقی</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#0d1220;--surface:#151d2e;--surface2:#1b263a;--line:rgba(255,255,255,.085);
+ --text:#edf2fb;--muted:#91a0b8;--accent:#8bd5ca;--accent2:#b8f1e7;
+ --light:#e9e4d8;--dark:#73917f;--select:#e9c46a;--shadow:0 24px 70px rgba(0,0,0,.32);
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#26364e 0%,transparent 55%),var(--bg);color:var(--text);font-family:"Vazirmatn",Tahoma,sans-serif}
+button,select{font:inherit}
+.app{width:min(1120px,100%);margin:auto;padding:24px 20px 34px}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#a4e5d9,#5da99e);display:grid;place-items:center;color:#14222b;font-size:29px;box-shadow:0 8px 26px #70c6b833}
+.brand h1{font-size:20px;line-height:1.2;margin:0;font-weight:800;letter-spacing:-.5px}
+.brand p{font-size:11px;color:var(--muted);margin:5px 0 0}
+.creator{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 13px;white-space:nowrap}
+.creator b{color:var(--text);font-weight:600}
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(290px,.78fr);gap:20px;align-items:start}
+.card{background:linear-gradient(160deg,rgba(27,38,58,.97),rgba(19,28,44,.97));border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+.board-card{padding:18px}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 14px}
+.player{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px}
+.dot{width:10px;height:10px;border-radius:50%;background:#e8e4da;box-shadow:0 0 0 4px #ffffff12}
+.dot.black{background:#293447;border:1px solid #71809a}
+.turn-pill{font-size:11px;color:var(--accent2);background:#8bd5ca16;border:1px solid #8bd5ca30;border-radius:99px;padding:6px 10px}
+#board{width:100%;max-width:620px;aspect-ratio:1;margin:auto;display:grid;grid-template-columns:repeat(8,1fr);direction:ltr;overflow:hidden;border-radius:13px;border:5px solid #29374a;box-shadow:0 14px 36px #0005}
+.square{position:relative;display:grid;place-items:center;aspect-ratio:1;border:0;border-radius:0;padding:0;cursor:pointer;line-height:1;font-family:"DejaVu Sans","Segoe UI Symbol",serif;font-size:clamp(25px,6.1vw,54px);user-select:none;transition:filter .12s}
+.square:hover{filter:brightness(1.08)}
+.light{background:var(--light);color:#fff}.dark{background:var(--dark);color:#18251e}
+.whitepiece{color:#fff;text-shadow:0 1px 2px #20252b,1px 0 1px #20252b,-1px 0 1px #20252b}
+.blackpiece{color:#18202a;text-shadow:0 1px 1px #ffffff99}
+.square.selected{box-shadow:inset 0 0 0 4px var(--select)}
+.square.last{background:#c9c77c}
+.square.legal:after{content:"";position:absolute;width:22%;height:22%;border-radius:50%;background:#183c2b;opacity:.65}
+.square.capture:after{content:"";position:absolute;inset:5%;border:4px solid #183c2b;border-radius:50%;opacity:.65}
+.coords{position:absolute;font:600 10px "Vazirmatn",sans-serif;opacity:.65;pointer-events:none}
+.coord-r{left:4px;top:2px}.coord-f{right:4px;bottom:0}
+.board-footer{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;margin:13px 3px 0}
+.side{display:grid;gap:15px}
+.panel{padding:18px}
+.panel h2{font-size:15px;margin:0 0 14px;font-weight:700}
+.status{display:flex;align-items:center;gap:10px;background:#0e1726;border:1px solid var(--line);padding:13px;border-radius:14px;min-height:56px}
+.status-icon{width:32px;height:32px;border-radius:11px;background:#8bd5ca18;color:var(--accent);display:grid;place-items:center;font-size:17px}
+#status{font-size:13px;font-weight:600}
+.substatus{font-size:11px;color:var(--muted);margin:5px 2px 0}
+.field{display:grid;gap:7px;margin:12px 0}
+.field label{font-size:12px;color:var(--muted)}
+select{width:100%;color:var(--text);background:#101929;border:1px solid var(--line);border-radius:12px;padding:11px 12px;outline:none}
+select:focus{border-color:#8bd5ca88}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+.btn{border:1px solid var(--line);background:#202d42;color:var(--text);padding:11px 13px;border-radius:12px;cursor:pointer;font-size:12px;font-weight:600;transition:.15s}
+.btn:hover{background:#2a3a53;transform:translateY(-1px)}
+.btn.primary{background:var(--accent);color:#10232a;border-color:transparent}
+.btn.primary:hover{background:var(--accent2)}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+#promotion{display:none;margin-top:12px;padding:13px;background:#101929;border:1px solid var(--line);border-radius:14px}
+#promotion p{margin:0 0 9px;font-size:12px}
+.promo-actions{display:flex;gap:7px;flex-wrap:wrap}
+.promo-actions button{flex:1}
+#history{height:170px;overflow:auto;direction:ltr;text-align:left;background:#101929;border:1px solid var(--line);border-radius:13px;padding:11px;color:#cbd5e1;font:12px/2.1 ui-monospace,monospace;white-space:pre-wrap}
+.empty{color:#687991}
+footer{text-align:center;color:#687991;font-size:11px;margin-top:24px}
+@media(max-width:800px){.app{padding:16px 13px 26px}.layout{grid-template-columns:1fr;max-width:620px;margin:auto}.side{grid-template-columns:1fr}.board-card{padding:12px}.creator{font-size:10px;padding:7px 10px}.brand h1{font-size:18px}}
+@media(min-width:801px){.side{position:sticky;top:18px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">♞</div><div><h1>شطرنج</h1><p>یک بازی ساده، برای فکرهای بزرگ</p></div></div>
+ <div class="creator">طراحی و توسعه: <b>مهدی صادقی</b></div>
+</header>
+<div class="layout">
+ <section class="card board-card">
+  <div class="topline">
+   <div class="player"><span class="dot"></span><span id="topPlayer">سیاه</span></div>
+   <span class="turn-pill" id="turnPill">شروع بازی</span>
+   <div class="player"><span class="dot black"></span><span id="bottomPlayer">سفید</span></div>
+  </div>
+  <div id="board" aria-label="صفحه شطرنج"></div>
+  <div class="board-footer"><span>♟ لمس مهره و سپس خانه مقصد</span><span id="moveCount">حرکت ۰</span></div>
+ </section>
+ <aside class="side">
+  <section class="card panel">
+   <h2>وضعیت بازی</h2>
+   <div class="status"><div class="status-icon">♟</div><div id="status">در حال آماده‌سازی…</div></div>
+   <div class="substatus" id="substatus">مهره‌های سفید شروع می‌کنند.</div>
+  </section>
+  <section class="card panel">
+   <h2>تنظیمات بازی</h2>
+   <div class="field"><label for="mode">نوع بازی</label><select id="mode"><option value="ai">بازی با هوش مصنوعی</option><option value="two">دو نفره روی یک دستگاه</option></select></div>
+   <div id="aiSettings">
+    <div class="field"><label for="humanColor">مهره‌های شما</label><select id="humanColor"><option value="w">سفید</option><option value="b">سیاه</option></select></div>
+    <div class="field"><label for="level">سطح هوش مصنوعی</label><select id="level"><option value="1">آسان</option><option value="2" selected>متوسط</option><option value="3">پیشرفته</option></select></div>
+   </div>
+   <div class="actions">
+    <button class="btn primary" id="new">بازی جدید</button>
+    <button class="btn" id="undo">برگشت حرکت</button>
+    <button class="btn" id="flip">چرخاندن صفحه</button>
+    <button class="btn" id="resetView">نمایش استاندارد</button>
+   </div>
+   <div id="promotion">
+    <p>ارتقای پیاده؛ مهره دلخواه را انتخاب کن:</p>
+    <div class="promo-actions"><button class="btn" data-piece="q">وزیر ♛</button><button class="btn" data-piece="r">رخ ♜</button><button class="btn" data-piece="b">فیل ♝</button><button class="btn" data-piece="n">اسب ♞</button></div>
+   </div>
+  </section>
+  <section class="card panel">
+   <h2>حرکت‌های بازی</h2><div id="history"><span class="empty">هنوز حرکتی انجام نشده است.</span></div>
+  </section>
+ </aside>
+</div>
+<footer>Chess · نسخهٔ شخصی · ساخته‌شده با دقت توسط مهدی صادقی</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+(()=> {
+ const $=id=>document.getElementById(id);
+ const glyph={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
+ let game=null,selected=null,flipped=false,thinking=false,pendingPromotion=null,human="w",mode="ai",level=2,lastMove=null;
+ const files="abcdefgh";
+ function init(){
+  if(!window.Chess){$("status").textContent="برای اجرای بازی به اینترنت وصل شو و صفحه را دوباره باز کن.";return}
+  game=new Chess();selected=null;lastMove=null;thinking=false;pendingPromotion=null;
+  human=$("humanColor").value;mode=$("mode").value;level=+$("level").value;
+  $("promotion").style.display="none";$("aiSettings").style.display=mode==="ai"?"":"none";
+  render();updateStatus();
+  if(mode==="ai"&&human==="b")setTimeout(aiMove,400);
+ }
+ function name(sq){return files.indexOf(sq[0])+(8-Number(sq[1]))*8}
+ function squareName(r,c){return files[c]+(8-r)}
+ function render(){
+  const board=$("board");board.innerHTML="";
+  const rows=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7],cols=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
+  const legal=selected?game.moves({square:selected,verbose:true}):[];
+  for(const r of rows)for(const c of cols){
+   const sq=squareName(r,c),piece=game.get(sq),b=document.createElement("button");
+   b.className="square "+((r+c)%2?"dark":"light");
+   if(selected===sq)b.classList.add("selected");
+   if(lastMove&&(lastMove.from===sq||lastMove.to===sq))b.classList.add("last");
+   const move=legal.find(m=>m.to===sq);if(move)b.classList.add(piece?"capture":"legal");
+   if(piece){b.textContent=glyph[piece.color+piece.type];b.classList.add(piece.color==="w"?"whitepiece":"blackpiece")}
+   if(c===cols[0]){const n=document.createElement("span");n.className="coords coord-r";n.textContent=8-r;b.appendChild(n)}
+   if(r===rows[7]){const n=document.createElement("span");n.className="coords coord-f";n.textContent=files[c];b.appendChild(n)}
+   b.setAttribute("aria-label",sq);b.addEventListener("click",()=>tap(sq));board.appendChild(b);
+  }
+  $("history").textContent=historyText();$("moveCount").textContent="حرکت "+Math.ceil(game.history().length/2).toLocaleString("fa-IR");
+  $("undo").disabled=game.history().length===0||thinking;
+  $("topPlayer").textContent=flipped?"سفید":"سیاه";$("bottomPlayer").textContent=flipped?"سیاه":"سفید";
+ }
+ function historyText(){const h=game.history();if(!h.length)return "هنوز حرکتی انجام نشده است.";let out=[];for(let i=0;i<h.length;i+=2)out.push((i/2+1)+". "+h[i]+(h[i+1]?"   "+h[i+1]:""));return out.join("\n")}
+ function updateStatus(){
+  if(!game)return;
+  let s,sub;
+  if(game.in_checkmate()){s="کیش‌ومات! "+(game.turn()==="w"?"سیاه":"سفید")+" برنده شد.";sub="بازی به پایان رسید."}
+  else if(game.in_stalemate()){s="مساوی؛ وضعیت پات.";sub="هیچ حرکت قانونی باقی نمانده است."}
+  else if(game.in_threefold_repetition()||game.insufficient_material()||game.in_draw()){s="بازی مساوی شد.";sub="موقعیت پایان بازی طبق قوانین شطرنج."}
+  else{s=(game.turn()==="w"?"نوبت سفید":"نوبت سیاه")+(game.in_check()?" — کیش!":"");sub=thinking?"هوش مصنوعی در حال بررسی حرکت‌هاست…":mode==="ai"?(game.turn()===human?"نوبت شماست.":"نوبت هوش مصنوعی است."):"مهره خود را انتخاب کنید."}
+  $("status").textContent=s;$("substatus").textContent=sub;$("turnPill").textContent=game.game_over()?"پایان بازی":game.turn()==="w"?"نوبت سفید":"نوبت سیاه";
+ }
+ function tap(sq){
+  if(!game||thinking||game.game_over()||(mode==="ai"&&game.turn()!==human))return;
+  const p=game.get(sq);
+  if(selected){
+   const candidates=game.moves({square:selected,verbose:true}).filter(m=>m.to===sq);
+   if(candidates.length){
+    if(candidates.some(m=>m.flags.includes("p"))){pendingPromotion={from:selected,to:sq};$("promotion").style.display="block";return}
+    const m=game.move({from:selected,to:sq});lastMove=m;selected=null;render();updateStatus();afterHuman();return;
+   }
+  }
+  selected=p&&p.color===game.turn()?sq:null;render();
+ }
+ function afterHuman(){if(mode==="ai"&&!game.game_over())setTimeout(aiMove,180)}
+ document.querySelectorAll("[data-piece]").forEach(b=>b.addEventListener("click",()=>{
+  if(!pendingPromotion)return;
+  const m=game.move({from:pendingPromotion.from,to:pendingPromotion.to,promotion:b.dataset.piece});
+  pendingPromotion=null;$("promotion").style.display="none";lastMove=m;selected=null;render();updateStatus();afterHuman();
+ }));
+ const val={p:100,n:320,b:335,r:500,q:900,k:20000};
+ function evaluateForTurn(){
+  let score=0;const bd=game.board();
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=bd[r][c];if(!p)continue;
+   let v=val[p.type],center=3.5-(Math.abs(3.5-c)+Math.abs(3.5-r))/2;
+   if(p.type==="n"||p.type==="b")v+=center*8;
+   if(p.type==="p")v+=(p.color==="w"?(6-r):(r-1))*5;
+   score+=(p.color===game.turn()?v:-v);
+  }
+  return score;
+ }
+ function negamax(depth,alpha,beta){
+  if(depth===0||game.game_over())return evaluateForTurn();
+  let best=-Infinity,moves=game.moves({verbose:true});
+  for(const m of moves){game.move(m);const score=-negamax(depth-1,-beta,-alpha);game.undo();if(score>best)best=score;if(score>alpha)alpha=score;if(alpha>=beta)break}
+  return best;
+ }
+ function aiMove(){
+  if(!game||game.game_over()||mode!=="ai"||game.turn()===human)return;
+  thinking=true;updateStatus();render();
+  setTimeout(()=>{
+   const moves=game.moves({verbose:true});if(!moves.length){thinking=false;updateStatus();return}
+   let chosen;
+   if(level===1)chosen=moves[Math.floor(Math.random()*moves.length)];
+   else{
+    let best=-Infinity,options=[],depth=level===2?2:3;
+    for(const m of moves){game.move(m);const score=-negamax(depth-1,-Infinity,Infinity);game.undo();
+     const adjusted=score+Math.random()*2;
+     if(adjusted>best){best=adjusted;options=[m]}else if(Math.abs(adjusted-best)<1.5)options.push(m)}
+    chosen=options[Math.floor(Math.random()*options.length)];
+   }
+   lastMove=game.move({from:chosen.from,to:chosen.to,promotion:chosen.promotion||"q"});
+   thinking=false;selected=null;render();updateStatus();
+  },50);
+ }
+ $("new").addEventListener("click",init);
+ $("undo").addEventListener("click",()=>{
+  if(!game||thinking)return;
+  game.undo();if(mode==="ai"&&game.history().length&&game.turn()!==human)game.undo();
+  lastMove=null;selected=null;render();updateStatus();
+ });
+ $("flip").addEventListener("click",()=>{flipped=!flipped;render()});
+ $("resetView").addEventListener("click",()=>{flipped=false;render()});
+ $("mode").addEventListener("change",init);$("humanColor").addEventListener("change",init);
+ $("level").addEventListener("change",()=>{level=+$("level").value});
+ init();
+})();
+</script>
+</body></html>
